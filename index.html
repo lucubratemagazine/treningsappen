@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<!-- TEST KS 999 -->
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treningsplan</title>
+
+<style>
+:root {
+    --styrke: #3b82f6;
+    --sykkel: #22c55e;
+    --hvile:  #9ca3af;
+    --bakgrunn: #f5f5f5;
+    --tekst: #111;
+    --kort: #ffffff;
+    --skygge: rgba(0,0,0,0.12);
+    --overlay: rgba(0,0,0,0.45);
+    --nedgang: #16a34a;
+    --okning: #dc2626;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bakgrunn: #050505;
+        --tekst: #f3f4f6;
+        --kort: #111827;
+        --skygge: rgba(0,0,0,0.6);
+        --overlay: rgba(0,0,0,0.7);
+    }
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--bakgrunn);
+    color: var(--tekst);
+    margin: 0;
+    padding: 12px;
+    max-width: 480px;
+    margin-inline: auto;
+}
+
+h1 {
+    font-size: 24px;
+    margin: 4px 0 2px;
+    text-align: center;
+}
+
+#weekHeader {
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.8;
+    margin-bottom: 6px;
+}
+
+h2 {
+    font-size: 18px;
+    margin-top: 16px;
+    margin-bottom: 4px;
+}
+
+.box {
+    background: var(--kort);
+    padding: 14px;
+    border-radius: 12px;
+    line-height: 1.5;
+    white-space: pre-line;
+    box-shadow: 0 3px 8px var(--skygge);
+    margin-bottom: 6px;
+    font-size: 15px;
+}
+
+.styrke { border-left: 8px solid var(--styrke); background: linear-gradient(to right, rgba(59,130,246,0.12), transparent); }
+.sykkel { border-left: 8px solid var(--sykkel); background: linear-gradient(to right, rgba(34,197,94,0.12), transparent); }
+.hvile  { border-left: 8px solid var(--hvile);  background: linear-gradient(to right, rgba(156,163,175,0.18), transparent); }
+
+.btn-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 8px 0 10px;
+}
+
+button {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    cursor: pointer;
+    background: #2563eb;
+    color: white;
+    box-shadow: 0 3px 6px var(--skygge);
+    transition: 0.15s;
+}
+
+button:active {
+    transform: scale(0.96);
+}
+
+.small-btn {
+    padding: 4px 10px;
+    font-size: 12px;
+    border-radius: 999px;
+}
+
+.modal button {
+  padding: 3px 6px;
+  font-size: 0.75rem;
+  border-radius: 4px;
+}
+
+.header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.info {
+    margin-top: 6px;
+    font-size: 12px;
+    opacity: 0.7;
+    text-align: center;
+}
+
+/* Modal */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--overlay);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+}
+
+.modal {
+    background: var(--kort);
+    color: var(--tekst);
+    padding: 16px;
+    border-radius: 14px;
+    max-width: 420px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 6px 18px var(--skygge);
+    font-size: 14px;
+}
+
+.modal h3 {
+    margin-top: 0;
+    margin-bottom: 8px;
+    font-size: 18px;
+}
+
+.modal section {
+    margin-bottom: 10px;
+}
+
+.modal label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+
+.modal input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+}
+
+.modal input[type="number"] {
+    width: 90px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    border: 1px solid #9ca3af;
+    font-size: 14px;
+}
+
+.modal-footer {
+    margin-top: 10px;
+    text-align: right;
+}
+
+.modal-footer button {
+    background: #4b5563;
+    font-size: 13px;
+    padding: 6px 12px;
+}
+
+#weightChange {
+    margin-top: 4px;
+    font-size: 12px;
+}
+
+.weight-down { color: var(--nedgang); }
+.weight-up   { color: var(--okning); }
+
+/* Bakgrunn som dekker hele skjermen */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.6);
+  display: none;       /* skjult som default */
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+/* Selve modal-boksen (brukes av goalOverlay) */
+.modal {
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  max-width: 350px;
+  width: 90%;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+
+
+</style>
+</head>
+
+<body>
+<h1>Treningsplan</h1>
+<div id="weekHeader"></div>
+
+<div class="btn-row">
+    <button onclick="changeWeek(-1)">Forrige uke</button>
+    <button onclick="changeWeek(1)">Neste uke</button>
+</div>
+
+<div class="header-row">
+    <h2 id="todayTitle" style="margin-bottom:4px;">Dagens økt</h2>
+
+    <!-- Daglig registrering -->
+    <button class="small-btn"
+            onclick="openDailyModal(getCurrentDisplayedDate())">
+        Daglig registrering
+    </button>
+
+    <!-- Fullfør øvelser -->
+    <button class="small-btn"
+            onclick="openExerciseModal(getCurrentDisplayedDate())">
+        Fullfør øvelser
+    </button>
+
+     <!-- Mål -->
+   <button class="small-btn" onclick="openGoalModal()">🎯 Mål</button>
+    
+</div>
+
+
+<div class="box" id="todayBox">Laster...</div>
+
+<h2 id="tomorrowTitle">Morgendagens økt</h2>
+<div class="box" id="tomorrowBox">Laster...</div>
+
+<!-- ⭐ ENESTE UKEOVERSIKT (Dag 1–7 + vekt) -->
+<div id="historyBox" class="box" style="margin-top:10px;">
+    <div id="historyContent">Ingen historikk ennå.</div>
+</div>
+
+<div id="weekProgress" class="box" style="margin-top:10px;">
+    Ukeprogresjon lastes...
+</div>
+
+
+<!-- ⭐ TOM MÅL-BOKS KLAR FOR FREMTIDIG FUNKSJONALITET -->
+<div class="box" id="goalBox"></div>
+
+<div class="info" id="debugInfo"></div>
+
+<!-- Toast -->
+<div id="toast"
+     style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+            background:#2563eb;color:white;padding:10px 18px;border-radius:10px;
+            font-size:14px;box-shadow:0 3px 8px rgba(0,0,0,0.3);
+            display:none;z-index:200;">
+</div>
+
+<!-- ØVELSESMODAL -->
+<div id="exerciseOverlay" class="modal-overlay">
+  <div class="modal">
+    <h3>Dagens øvelser</h3>
+    <section id="exerciseList"></section>
+    <section id="kmFields"></section>
+    <div class="modal-footer">
+      <button onclick="closeExerciseModal()">Lukk</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MÅLMODAL (ENESTE VERSJON) -->
+<div id="goalOverlay" class="modal-overlay" style="display:none;">
+
+  <div class="modal">
+    <h3>Mål</h3>
+
+    <!-- Vektregistrering -->
+    <label for="goalWeightInput">Vekt (kun mandag):</label>
+    <input id="goalWeightInput" type="number" step="0.1">
+
+    <button onclick="saveWeightForDate(window.currentDailyDate)">Lagre vekt</button>
+    <p id="goalWeightStatus"></p>
+
+    <hr>
+
+    <!-- Vektendring -->
+    <p id="goalText"></p>
+
+    <div class="modal-footer">
+      <button onclick="closeGoalModal()">Lukk</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+<!-- ⭐  HER ⭐ -->
+<script>
+
+console.log("VERSJON 260504");
+
+function sanitizeId(name) {
+  // Gir en trygg streng for bruk som nøkkel
+  return name.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
+}
+const startDate = new Date("2026-04-13");
+/* ---------------------------------------------------------
+   WEEKS — OPTIMALISERT (C3 + P2 + S1)
+   DEL 2A — UKE 1–2
+--------------------------------------------------------- */
+
+const weeks = [
+
+/* ---------------------------------------------------------
+   UKE 1 — Tilvenning + teknikk
+--------------------------------------------------------- */
+[
+  { t:
+"Mandag – Bein + kjerne\n\n" +
+"• Sykkel 15 min (lett oppvarming)\n" +
+"• Beinpress 60 kg 3×10\n" +
+"• Step-ups 3×8\n" +
+"• Hoftehev 3×12\n" +
+"• Planke 1×45 sek\n" +
+"• Bird Dog 2×8\n" +
+"• Tåhev 40–50 kg 2×12\n" +
+"• Uttøying\n" +
+"• Sykkel 10 min (rolig nedkjøring)",
+    c:"styrke"
+  },
+
+  { t:"Tirsdag – Sykkel 16 km (rolig sone 1–2)\n\n• Uttøying", c:"sykkel" },
+
+  { t:
+"Onsdag – Overkropp\n\n" +
+"• Sykkel 12 min (oppvarming)\n" +
+"• Brystpress 25–35 kg 3×10\n" +
+"• Sittende roing 40–50 kg 3×10\n" +
+"• Nedtrekk 40–50 kg 3×10\n" +
+"• Balanse 2×30 sek\n" +
+"• Face pull 10–14 kg 2×12\n" +
+"• Uttøying\n" +
+"• Sykkel 10 min (nedkjøring)",
+    c:"styrke"
+  },
+
+  { t:"Torsdag – Sykkel 16 km / Gå 4 km (rolig)\n\n• Uttøying", c:"sykkel" },
+
+  { t:
+"Fredag – Gulvstyrke\n\n" +
+"• Sykkel 12 min (oppvarming)\n" +
+"• Gulv opp/ned 2×2\n" +
+"• Rocking 2×10\n" +
+"• Beinløft 2×10\n" +
+"• Planke 1×45 sek\n" +
+"• Sideplanke 2×20 sek\n" +
+"• Bird Dog 2×8\n" +
+"• Uttøying\n" +
+"• Sykkel 10 min (nedkjøring)",
+    c:"styrke"
+  },
+
+  { t:"Lørdag – Sykkel 16 km / Gå 4 km (rolig)\n\n• Uttøying", c:"sykkel" },
+
+  { t:"Søndag – Hvile", c:"hvile" }
+],
+
+/* ---------------------------------------------------------
+   UKE 2 — Stabilisering + kontroll
+--------------------------------------------------------- */
+[
+  { t:
+"Mandag – Bein + kjerne\n\n" +
+"• Sykkel 15 min\n" +
+"• Beinpress 65 kg 3×10\n" +
+"• Step-ups 3×9\n" +
+"• Hoftehev 3×14\n" +
+"• Planke 1×55 sek\n" +
+"• Bird Dog 2×10\n" +
+"• Tåhev 45–55 kg 2×12\n" +
+"• Uttøying\n" +
+"• Sykkel 10 min",
+    c:"styrke"
+  },
+
+  { t:"Tirsdag – Sykkel 18 km (rolig–moderat)\n\n• Uttøying", c:"sykkel" },
+
+  { t:
+"Onsdag – Overkropp\n\n" +
+"• Sykkel 12 min\n" +
+"• Brystpress 30–40 kg 3×10\n" +
+"• Sittende roing 45–55 kg 3×10\n" +
+"• Nedtrekk 45–55 kg 3×10\n" +
+"• Balanse 2×35 sek\n" +
+"• Face pull 12–16 kg 2×12\n" +
+"• Uttøying\n" +
+"• Sykkel 10 min",
+    c:"styrke"
+  },
+
+  { t:"Torsdag – Sykkel 18 km / Gå 5 km\n\n• Uttøying", c:"sykkel" },
+
+  { t:
+"Fredag – Gulvstyrke\n\n" +
+"• Sykkel 12 min\n" +
+"• Gulv opp/ned 2×2\n" +
+"• Rocking 3×10\n" +
+"• Beinløft 3×10\n" +
+"• Planke 1×55 sek\n" +
+"• Sideplanke 2×25 sek\n" +
+"• Bird Dog 2×10\n" +
+"• Uttøying\n" +
+"• Sykkel 10 min",
+    c:"styrke"
+  },
+
+  { t:"Lørdag – Sykkel 18 km / Gå 5 km\n\n• Uttøying", c:"sykkel" },
+
+  { t:"Søndag – Hvile", c:"hvile" }
+],
+/* ---------------------------------------------------------
+   DEL 2B — UKE 3–4
+--------------------------------------------------------- */
+
+/* ---------------------------------------------------------
+   UKE 3 — Kapasitetsbygging
+--------------------------------------------------------- */
+[
+  { t:
+"Mandag – Bein + kjerne\n\n" +
+"• Sykkel 18 min\n" +
+"• Beinpress 75 kg 3×10\n" +
+"• Step-ups 3×10\n" +
+"• Hoftehev 3×15\n" +
+"• Planke 1×65 sek\n" +
+"• Bird Dog 2×12\n" +
+"• Tåhev 50–60 kg 3×12\n" +
+"• Uttøying\n" +
+"• Sykkel 12 min",
+    c:"styrke"
+  },
+
+  { t:"Tirsdag – Sykkel 20 km (moderat)\n\n• Uttøying", c:"sykkel" },
+
+  { t:
+"Onsdag – Overkropp\n\n" +
+"• Sykkel 15 min\n" +
+"• Brystpress 32–45 kg 3×10\n" +
+"• Sittende roing 50–60 kg 3×10\n" +
+"• Nedtrekk 50–60 kg 3×10\n" +
+"• Balanse 3×30 sek\n" +
+"• Face pull 12–18 kg 3×12\n" +
+"• Uttøying\n" +
+"• Sykkel 12 min",
+    c:"styrke"
+  },
+
+  { t:"Torsdag – Sykkel 20 km / Gå 6 km\n\n• Uttøying", c:"sykkel" },
+
+  { t:
+"Fredag – Gulvstyrke\n\n" +
+"• Sykkel 15 min\n" +
+"• Gulv opp/ned 2×2\n" +
+"• Rocking 3×12\n" +
+"• Beinløft 3×12\n" +
+"• Planke 1×65 sek\n" +
+"• Sideplanke 2×30 sek\n" +
+"• Bird Dog 3×10\n" +
+"• Uttøying\n" +
+"• Sykkel 12 min",
+    c:"styrke"
+  },
+
+  { t:"Lørdag – Sykkel 20 km / Gå 6 km\n\n• Uttøying", c:"sykkel" },
+
+  { t:"Søndag – Hvile", c:"hvile" }
+],
+
+/* ---------------------------------------------------------
+   UKE 4 — Konsistens + teknikk
+--------------------------------------------------------- */
+[
+  { t:
+"Mandag – Bein + kjerne\n\n" +
+"• Sykkel 18 min\n" +
+"• Beinpress 80 kg 3×10\n" +
+"• Step-ups 3×10\n" +
+"• Hoftehev 3×16\n" +
+"• Planke 1×70 sek\n" +
+"• Bird Dog 3×10\n" +
+"• Tåhev 55–65 kg 3×12\n" +
+"• Uttøying\n" +
+"• Sykkel 12 min",
+    c:"styrke"
+  },
+
+  { t:"Tirsdag – Sykkel 22 km (moderat)\n\n• Uttøying", c:"sykkel" },
+
+  { t:
+"Onsdag – Overkropp\n\n" +
+"• Sykkel 15 min\n" +
+"• Brystpress 35–45 kg 3×10\n" +
+"• Sittende roing 55–60 kg 3×10\n" +
+"• Nedtrekk 55–60 kg 3×10\n" +
+"• Balanse 3×35 sek\n" +
+"• Face pull 14–18 kg 3×12\n" +
+"• Uttøying\n" +
+"• Sykkel 12 min",
+    c:"styrke"
+  },
+
+  { t:"Torsdag – Sykkel 22 km / Gå 7 km\n\n• Uttøying", c:"sykkel" },
+
+  { t:
+"Fredag – Gulvstyrke\n\n" +
+"• Sykkel 15 min\n" +
+"• Gulv opp/ned 2×2\n" +
+"• Rocking 3×12\n" +
+"• Beinløft 3×12\n" +
+"• Planke 1×70 sek\n" +
+"• Sideplanke 2×35 sek\n" +
+"• Bird Dog 3×12\n" +
+"• Uttøying\n" +
+"• Sykkel 12 min",
+    c:"styrke"
+  },
+
+  { t:"Lørdag – Sykkel 22 km / Gå 7 km\n\n• Uttøying", c:"sykkel" },
+
+  { t:"Søndag – Hvile", c:"hvile" }
+],
+
+
+/* ---------------------------------------------------------
+   UKE 5 — Toleranseøkning
+--------------------------------------------------------- */
+[
+  { t:
+"Mandag – Bein + kjerne\n\n" +
+"• Sykkel 20 min\n" +
+"• Beinpress 90 kg 3×10\n" +
+"• Step-ups 3×11\n" +
+"• Hoftehev 3×16–18\n" +
+"• Planke 2×60 sek\n" +
+"• Bird Dog 3×12\n" +
+"• Tåhev 60–70 kg 3×12\n" +
+"• Leg extension 30–40 kg 2×12\n" +
+"• Uttøying\n" +
+"• Sykkel 12 min",
+    c:"styrke"
+  },
+
+  { t:"Tirsdag – Sykkel 24 km (moderat)\n\n• Uttøying", c:"sykkel" },
+
+  { t:
+"Onsdag – Overkropp\n\n" +
+"• Sykkel 15 min\n" +
+"• Brystpress 38–45 kg 3×10\n" +
+"• Sittende roing 55–60 kg 3×10\n" +
+"• Nedtrekk 55–60 kg 3×10\n" +
+"• Balanse 3×40 sek\n" +
+"• Face pull 15–18 kg 3×12\n" +
+"• Biceps curl maskin 20–25 kg 2×12\n" +
+"• Uttøying\n" +
+"• Sykkel 12 min",
+    c:"styrke"
+  },
+
+  { t:"Torsdag – Sykkel 24 km / Gå 8 km\n\n• Uttøying", c:"sykkel" },
+
+  { t:
+"Fredag – Gulvstyrke\n\n" +
+"• Sykkel 15 min\n" +
+"• Gulv opp/ned 3×2\n" +
+"• Rocking 3×12–15\n" +
+"• Beinløft 3×12–15\n" +
+"• Planke 2×60 sek\n" +
+"• Sideplanke 2×40 sek\n" +
+"• Bird Dog 3×12–15\n" +
+"• Pallof press 10–15 kg 2×12\n" +
+"• Uttøying\n" +
+"• Sykkel 12 min",
+    c:"styrke"
+  },
+
+  { t:"Lørdag – Sykkel 24 km / Gå 8 km\n\n• Uttøying", c:"sykkel" },
+
+  { t:"Søndag – Hvile", c:"hvile" }
+],
+
+/* ---------------------------------------------------------
+   UKE 6 — Styrke + stabilitet
+--------------------------------------------------------- */
+[
+  { t:
+"Mandag – Bein + kjerne\n\n" +
+"• Sykkel 20 min\n" +
+"• Beinpress 95 kg 3×10\n" +
+"• Step-ups 3×11\n" +
+"• Hoftehev 3×18\n" +
+"• Planke 2×70 sek\n" +
+"• Bird Dog 3×12–15\n" +
+"• Tåhev 65–75 kg 3×12\n" +
+"• Leg extension 35–45 kg 2×12\n" +
+"• Uttøying\n" +
+"• Sykkel 12 min",
+    c:"styrke"
+  },
+
+  { t:"Tirsdag – Sykkel 26 km (moderat–jevn)\n\n• Uttøying", c:"sykkel" },
+
+  { t:
+"Onsdag – Overkropp\n\n" +
+"• Sykkel 15 min\n" +
+"• Brystpress 40–45 kg 3×10\n" +
+"• Sittende roing 60 kg 3×10\n" +
+"• Nedtrekk 60 kg 3×10\n" +
+"• Balanse 3×45 sek\n" +
+"• Face pull 15–18 kg 3×12\n" +
+"• Biceps curl maskin 25 kg 2×12\n" +
+"• Uttøying\n" +
+"• Sykkel 12 min",
+    c:"styrke"
+  },
+
+  { t:"Torsdag – Sykkel 26 km / Gå 9 km\n\n• Uttøying", c:"sykkel" },
+
+  { t:
+"Fredag – Gulvstyrke\n\n" +
+"• Sykkel 15 min\n" +
+"• Gulv opp/ned 3×2\n" +
+"• Rocking 3×15\n" +
+"• Beinløft 3×12–15\n" +
+"• Planke 2×70 sek\n" +
+"• Sideplanke 2×45 sek\n" +
+"• Bird Dog 3×12–15\n" +
+"• Pallof press 10–15 kg 2×12\n" +
+"• Uttøying\n" +
+"• Sykkel 12 min",
+    c:"styrke"
+  },
+
+  { t:"Lørdag – Sykkel 26 km / Gå 9 km\n\n• Uttøying", c:"sykkel" },
+
+  { t:"Søndag – Hvile", c:"hvile" }
+],
+
+
+/* ---------------------------------------------------------
+   UKE 7 — Forberedelse til toppuke
+--------------------------------------------------------- */
+[
+  { t:
+"Mandag – Bein + kjerne\n\n" +
+"• Sykkel 20 min\n" +
+"• Beinpress 100 kg 3×10\n" +
+"• Step-ups 3×12\n" +
+"• Hoftehev 3×18\n" +
+"• Planke 2×75 sek\n" +
+"• Bird Dog 3×12–15\n" +
+"• Tåhev 70–80 kg 3×12\n" +
+"• Leg extension 40–45 kg 2×12\n" +
+"• Uttøying\n" +
+"• Sykkel 12 min",
+    c:"styrke"
+  },
+
+  { t:"Tirsdag – Sykkel 28 km (jevn intensitet)\n\n• Uttøying", c:"sykkel" },
+
+  { t:
+"Onsdag – Overkropp\n\n" +
+"• Sykkel 15 min\n" +
+"• Brystpress 42–45 kg 3×10\n" +
+"• Sittende roing 60 kg 3×10\n" +
+"• Nedtrekk 60 kg 3×10\n" +
+"• Balanse 3×50 sek\n" +
+"• Face pull 15–18 kg 3×12\n" +
+"• Biceps curl maskin 25 kg 2×12\n" +
+"• Uttøying\n" +
+"• Sykkel 12 min",
+    c:"styrke"
+  },
+
+  { t:"Torsdag – Sykkel 28 km / Gå 10 km\n\n• Uttøying", c:"sykkel" },
+
+  { t:
+"Fredag – Gulvstyrke\n\n" +
+"• Sykkel 15 min\n" +
+"• Gulv opp/ned 3×2\n" +
+"• Rocking 3×15\n" +
+"• Beinløft 3×12–15\n" +
+"• Planke 2×75 sek\n" +
+"• Sideplanke 2×50 sek\n" +
+"• Bird Dog 3×12–15\n" +
+"• Pallof press 10–15 kg 2×12\n" +
+"• Uttøying\n" +
+"• Sykkel 12 min",
+    c:"styrke"
+  },
+
+  { t:"Lørdag – Sykkel 28 km / Gå 10 km\n\n• Uttøying", c:"sykkel" },
+
+  { t:"Søndag – Hvile", c:"hvile" }
+],
+
+/* ---------------------------------------------------------
+   UKE 8 — Toppuke (maksimal, men kontrollert belastning)
+--------------------------------------------------------- */
+[
+  { t:
+"Mandag – Bein + kjerne (toppbelastning)\n\n" +
+"• Sykkel 22 min\n" +
+"• Beinpress 105 kg 3×10\n" +
+"• Step-ups 3×12\n" +
+"• Hoftehev 3×20\n" +
+"• Planke 2×80 sek\n" +
+"• Bird Dog 3×15\n" +
+"• Tåhev 75–85 kg 3×12\n" +
+"• Leg extension 45–50 kg 2×12\n" +
+"• Uttøying\n" +
+"• Sykkel 12 min",
+    c:"styrke"
+  },
+
+  { t:"Tirsdag – Sykkel 30 km (moderat–jevn)\n\n• Uttøying", c:"sykkel" },
+
+  { t:
+"Onsdag – Overkropp (toppuke)\n\n" +
+"• Sykkel 15 min\n" +
+"• Brystpress 45 kg 3×10\n" +
+"• Sittende roing 60–65 kg 3×10\n" +
+"• Nedtrekk 60–65 kg 3×10\n" +
+"• Balanse 3×55 sek\n" +
+"• Face pull 16–18 kg 3×12\n" +
+"• Biceps curl maskin 25–30 kg 2×12\n" +
+"• Uttøying\n" +
+"• Sykkel 12 min",
+    c:"styrke"
+  },
+
+  { t:"Torsdag – Sykkel 30 km / Gå 10–11 km\n\n• Uttøying", c:"sykkel" },
+
+  { t:
+"Fredag – Gulvstyrke (kontrollert topp)\n\n" +
+"• Sykkel 15 min\n" +
+"• Gulv opp/ned 3×2\n" +
+"• Rocking 3×15–18\n" +
+"• Beinløft 3×15\n" +
+"• Planke 2×80 sek\n" +
+"• Sideplanke 2×55 sek\n" +
+"• Bird Dog 3×15\n" +
+"• Pallof press 12–16 kg 2×12\n" +
+"• Uttøying\n" +
+"• Sykkel 12 min",
+    c:"styrke"
+  },
+
+  { t:"Lørdag – Sykkel 30 km / Gå 10–11 km\n\n• Uttøying", c:"sykkel" },
+
+  { t:"Søndag – Hvile (avslutning på toppuke)", c:"hvile" }
+]
+
+]
+; // ⭐ SLUTT PÅ WEEKS
+
+
+/* ---------------------------------------------------------
+   EXERCISES — matcher weeks 1:1
+   (Kun øvelsesnavn, ikke tekstbeskrivelser)
+--------------------------------------------------------- */
+
+const exercises = [
+
+/* UKE 1 */
+[
+  ["Beinpress", "Step-ups", "Hoftehev", "Planke", "Bird Dog", "Tåhev"],
+  ["Sykkel"],
+  ["Brystpress", "Roing", "Nedtrekk", "Balanse", "Face pull"],
+  ["Sykkel", "Gå"],
+  ["Gulv opp/ned", "Rocking", "Beinløft", "Planke", "Sideplanke", "Bird Dog"],
+  ["Sykkel", "Gå"],
+  []
+],
+
+/* UKE 2 */
+[
+  ["Beinpress", "Step-ups", "Hoftehev", "Planke", "Bird Dog", "Tåhev"],
+  ["Sykkel"],
+  ["Brystpress", "Roing", "Nedtrekk", "Balanse", "Face pull"],
+  ["Sykkel", "Gå"],
+  ["Gulv opp/ned", "Rocking", "Beinløft", "Planke", "Sideplanke", "Bird Dog"],
+  ["Sykkel", "Gå"],
+  []
+],
+
+/* UKE 3 */
+[
+  ["Beinpress", "Step-ups", "Hoftehev", "Planke", "Bird Dog", "Tåhev"],
+  ["Sykkel"],
+  ["Brystpress", "Roing", "Nedtrekk", "Balanse", "Face pull"],
+  ["Sykkel", "Gå"],
+  ["Gulv opp/ned", "Rocking", "Beinløft", "Planke", "Sideplanke", "Bird Dog"],
+  ["Sykkel", "Gå"],
+  []
+],
+
+/* UKE 4 */
+[
+  ["Beinpress", "Step-ups", "Hoftehev", "Planke", "Bird Dog", "Tåhev"],
+  ["Sykkel"],
+  ["Brystpress", "Roing", "Nedtrekk", "Balanse", "Face pull"],
+  ["Sykkel", "Gå"],
+  ["Gulv opp/ned", "Rocking", "Beinløft", "Planke", "Sideplanke", "Bird Dog"],
+  ["Sykkel", "Gå"],
+  []
+],
+
+/* UKE 5 */
+[
+  ["Beinpress", "Step-ups", "Hoftehev", "Planke", "Bird Dog", "Tåhev", "Leg extension"],
+  ["Sykkel"],
+  ["Brystpress", "Roing", "Nedtrekk", "Balanse", "Face pull", "Biceps curl"],
+  ["Sykkel", "Gå"],
+  ["Gulv opp/ned", "Rocking", "Beinløft", "Planke", "Sideplanke", "Bird Dog", "Pallof press"],
+  ["Sykkel", "Gå"],
+  []
+],
+
+/* UKE 6 */
+[
+  ["Beinpress", "Step-ups", "Hoftehev", "Planke", "Bird Dog", "Tåhev", "Leg extension"],
+  ["Sykkel"],
+  ["Brystpress", "Roing", "Nedtrekk", "Balanse", "Face pull", "Biceps curl"],
+  ["Sykkel", "Gå"],
+  ["Gulv opp/ned", "Rocking", "Beinløft", "Planke", "Sideplanke", "Bird Dog", "Pallof press"],
+  ["Sykkel", "Gå"],
+  []
+],
+
+/* UKE 7 */
+[
+  ["Beinpress", "Step-ups", "Hoftehev", "Planke", "Bird Dog", "Tåhev", "Leg extension"],
+  ["Sykkel"],
+  ["Brystpress", "Roing", "Nedtrekk", "Balanse", "Face pull", "Biceps curl"],
+  ["Sykkel", "Gå"],
+  ["Gulv opp/ned", "Rocking", "Beinløft", "Planke", "Sideplanke", "Bird Dog", "Pallof press"],
+  ["Sykkel", "Gå"],
+  []
+],
+
+/* UKE 8 */
+[
+  ["Beinpress", "Step-ups", "Hoftehev", "Planke", "Bird Dog", "Tåhev", "Leg extension"],
+  ["Sykkel"],
+  ["Brystpress", "Roing", "Nedtrekk", "Balanse", "Face pull", "Biceps curl"],
+  ["Sykkel", "Gå"],
+  ["Gulv opp/ned", "Rocking", "Beinløft", "Planke", "Sideplanke", "Bird Dog", "Pallof press"],
+  ["Sykkel", "Gå"],
+  []
+]
+
+];
+
+/* ---------------------------------------------------------
+   POSITIVE MESSAGES
+--------------------------------------------------------- */
+/* ---------------------------------------------------------
+   POSITIVE MESSAGES
+--------------------------------------------------------- */
+
+const positiveMessages = [
+  "Strålende innsats! Dette bygger formen din.",
+  "Du leverer! Fortsett slik.",
+  "Sterkt jobbet – dette gir resultater.",
+  "Fantastisk! Du holder planen perfekt.",
+  "Dette er kvalitetstrening. Bra gjennomført!",
+  "Du er i flytsonen nå!",
+  "Imponerende! Du holder kontinuiteten."
+];
+
+/* ---------------------------------------------------------
+   WEEK GOALS
+--------------------------------------------------------- */
+
+const weekGoals = [
+  "Uke 1: Komme i gang, finne rytmen.",
+  "Uke 2: Stabilitet og kontroll.",
+  "Uke 3: Bygge kapasitet.",
+  "Uke 4: Konsistens og teknikk.",
+  "Uke 5: Øke toleranse og styrke.",
+  "Uke 6: Stabil styrke + jevn sykkelvolum.",
+  "Uke 7: Forberedelse til toppuke.",
+  "Uke 8: Toppuke – full kontroll og kvalitet."
+];
+
+/* ---------------------------------------------------------
+   KM-FUNKSJONER — DATO-BASERT
+--------------------------------------------------------- */
+
+function getKmSykkel(dateString) {
+  const val = parseFloat(localStorage.getItem(`km_sykkel_${dateString}`));
+  return isNaN(val) ? 0 : val;
+}
+
+function getKmGaa(dateString) {
+  const val = parseFloat(localStorage.getItem(`km_gaa_${dateString}`));
+  return isNaN(val) ? 0 : val;
+}
+
+/* ---------------------------------------------------------
+   FELLES LAGRINGSMOTOR
+--------------------------------------------------------- */
+function setKmForDate(dateString, s, g) {
+  if (s) localStorage.setItem(`km_sykkel_${dateString}`, s);
+  else localStorage.removeItem(`km_sykkel_${dateString}`);
+
+  if (g) localStorage.setItem(`km_gaa_${dateString}`, g);
+  else localStorage.removeItem(`km_gaa_${dateString}`);
+}
+/* ---------------------------------------------------------
+   FULLFØRINGSLOGIKK (felles for begge modalene) — 1–7 LOGIKK
+--------------------------------------------------------- */
+
+function evaluateDayCompletion(dateString) {
+  const date = new Date(dateString);
+
+  // Finn uke og dagnummer (1–7)
+  const { week, dayNumber } = getWeekAndDayFromDate(date);
+
+  // Hent øvelsesliste for denne dagen
+  const list = exercises[week][dayNumber - 1];
+
+  // Nøkkel for lagring
+  const doneKey = `all_done_${dateString}`;
+
+  // Hent km-data
+  const s = localStorage.getItem(`km_sykkel_${dateString}`);
+  const g = localStorage.getItem(`km_gaa_${dateString}`);
+  const kmOk = !!(s || g);
+
+  /* ---------------------------------------------------------
+     DAGTYPE-LOGIKK (nå basert på 1–7)
+     1 = man, 2 = tir, 3 = ons, 4 = tor, 5 = fre, 6 = lør, 7 = søn
+  --------------------------------------------------------- */
+
+  // ⭐ SØNDAG (hviledag)
+  if (dayNumber === 7) {
+    if (list.length === 0 || kmOk) {
+      localStorage.setItem(doneKey, "1");
+    } else {
+      localStorage.removeItem(doneKey);
+    }
+    return;
+  }
+
+  // ⭐ TIRSDAG, TORSDAG, LØRDAG (kardiodager)
+  if (dayNumber === 2 || dayNumber === 4 || dayNumber === 6) {
+    if (kmOk) {
+      localStorage.setItem(doneKey, "1");
+    } else {
+      localStorage.removeItem(doneKey);
+    }
+    return;
+  }
+
+  // ⭐ MANDAG, ONSDAG, FREDAG (styrkedager)
+  let allExercisesDone = true;
+
+  list.forEach((name) => {
+    const id = `done_${dateString}_${sanitizeId(name)}`;
+    if (localStorage.getItem(id) !== "1") {
+      allExercisesDone = false;
+    }
+  });
+
+  if (allExercisesDone && kmOk) {
+    localStorage.setItem(doneKey, "1");
+  } else {
+    localStorage.removeItem(doneKey);
+  }
+}
+
+/* ---------------------------------------------------------
+   ØVELSESMODAL — LAGRING AV KM
+--------------------------------------------------------- */
+function saveKmForDate(dateString) {
+  const sykkel = document.getElementById("km_sykkel").value.trim();
+  const gaa = document.getElementById("km_gaa").value.trim();
+
+  if (sykkel) {
+    localStorage.setItem(`km_sykkel_${dateString}`, sykkel);
+  } else {
+    localStorage.removeItem(`km_sykkel_${dateString}`);
+  }
+
+  if (gaa) {
+    localStorage.setItem(`km_gaa_${dateString}`, gaa);
+  } else {
+    localStorage.removeItem(`km_gaa_${dateString}`);
+  }
+
+  // Oppdater fullføringslogikk
+  evaluateDayCompletion(dateString);
+}
+
+
+/* ---------------------------------------------------------
+   DAGLIG-MODAL — LAGRING AV KM
+--------------------------------------------------------- */
+function saveDailyKmForDate(dateString) {
+  const sField = document.getElementById("dailyKmSykkel");
+  const gField = document.getElementById("dailyKmGaa");
+
+  if (!sField || !gField) return;
+
+  const s = sField.value;
+  const g = gField.value;
+
+  setKmForDate(dateString, s, g);
+  evaluateDayCompletion(dateString);
+}
+
+/* ---------------------------------------------------------
+   DAGLIG-MODAL — LASTE KM
+--------------------------------------------------------- */
+function loadKmForDate(dateString) {
+  const sykkel = localStorage.getItem(`km_sykkel_${dateString}`) || "";
+  const gaa = localStorage.getItem(`km_gaa_${dateString}`) || "";
+
+  document.getElementById("km_sykkel").value = sykkel;
+  document.getElementById("km_gaa").value = gaa;
+}
+
+
+/* ---------------------------------------------------------
+   UKESOPPSUMMERING
+--------------------------------------------------------- */
+function getWeeklyKmSummary(week) {
+  let sykkel = 0;
+  let gaa = 0;
+
+  for (let dayNumber = 1; dayNumber <= 7; dayNumber++) {
+    const date = getDateForWeekDay(week, dayNumber);
+    const dateString = formatDate(date);
+
+    sykkel += getKmSykkel(dateString);
+    gaa += getKmGaa(dateString);
+  }
+
+  return { sykkel, gaa };
+}
+
+
+/* ---------------------------------------------------------
+   ØVELSESMODAL — VISE KM-FELTER
+--------------------------------------------------------- */
+function showKmFieldsForDate(dateString) {
+  const kmBox = document.getElementById("kmFields");
+  if (!kmBox) return;
+
+  const s = localStorage.getItem(`km_sykkel_${dateString}`) || "";
+  const g = localStorage.getItem(`km_gaa_${dateString}`) || "";
+
+  kmBox.innerHTML = `
+    <label>Km sykkel:
+      <input type="number" step="0.1" id="kmSykkel" value="${s}">
+    </label>
+
+    <label>Km gå:
+      <input type="number" step="0.1" id="kmGaa" value="${g}">
+    </label>
+  `;
+}
+
+/* ---------------------------------------------------------
+   DEL 4 — VISNING, MODALER, NAVIGASJON, UPDATE
+--------------------------------------------------------- */
+
+/* ---------------------------------------------------------
+   HJELPEFUNKSJONER — 100 % 1–7 LOGIKK (mandag=1, søndag=7)
+--------------------------------------------------------- */
+
+// Returnerer dagnummer 1–7 (mandag=1, søndag=7)
+function getDayIndex(offset = 0) {
+  const date = new Date();
+  date.setDate(date.getDate() + offset);
+
+  const jsDay = date.getDay();     // 0–6 (søndag=0)
+  return jsDay === 0 ? 7 : jsDay;  // 1–7
+}
+
+// Finn mandagen i en gitt uke (uke 0 = startDate)
+function getMondayOfWeek(week) {
+  const d = new Date(startDate);
+  d.setDate(d.getDate() + week * 7);
+  return d;
+}
+
+// Returnerer dato for en gitt uke og dagnummer (1–7)
+function getDateForWeekDay(week, dayNumber) {
+  const monday = getMondayOfWeek(week);
+  const d = new Date(monday);
+  d.setDate(monday.getDate() + (dayNumber - 1));
+  return d;
+}
+
+// Konverterer dato til YYYY-MM-DD
+function formatDate(d) {
+  return d.toISOString().split("T")[0];
+}
+
+// Finn aktiv uke (enten valgt manuelt eller basert på dagens dato)
+function getActiveWeek() {
+  if (window.manualWeek !== undefined) {
+    return window.manualWeek;
+  }
+
+  const now = new Date();
+  const diff = Math.floor((now - startDate) / (1000 * 60 * 60 * 24));
+  let w = Math.floor(diff / 7);
+
+  if (w < 0) w = 0;
+  if (w >= weeks.length) w = weeks.length - 1;
+
+  return w;
+}
+
+function getWeekAndDayFromDate(date) {
+  const diff = Math.floor((date - startDate) / (1000 * 60 * 60 * 24));
+
+  const week = Math.floor(diff / 7);
+  let dayNumber = (diff % 7) + 1; // 1–7
+
+  if (dayNumber < 1) dayNumber = 1;
+  if (dayNumber > 7) dayNumber = 7;
+
+  return { week, dayNumber };
+}
+
+
+// Returnerer datoen som vises nå (bruker 1–7 logikk)
+function getCurrentDisplayedDate() {
+  const week = getActiveWeek();
+  const dayNumber = getDayIndex(0); // 1–7
+  return formatDate(getDateForWeekDay(week, dayNumber));
+}
+
+// Endre uke manuelt
+function changeWeek(delta) {
+  if (window.manualWeek === undefined) {
+    window.manualWeek = getActiveWeek();
+  }
+
+  window.manualWeek += delta;
+
+  if (window.manualWeek < 0) window.manualWeek = 0;
+  if (window.manualWeek >= weeks.length) window.manualWeek = weeks.length - 1;
+
+  update();
+}
+
+
+/* ---------------------------------------------------------
+   TOAST
+--------------------------------------------------------- */
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.innerText = msg;
+  t.style.display = "block";
+  setTimeout(() => t.style.display = "none", 2600);
+}
+
+/* ---------------------------------------------------------
+   MÅLMODAL — NY OG RYDDIG
+--------------------------------------------------------- */
+
+function openGoalModal() {
+  const goalText = document.getElementById("goalText");
+  const weightInput = document.getElementById("goalWeightInput");
+
+  const today = window.currentDailyDate;
+
+  // Fyll input med dagens vekt hvis den finnes
+  if (window.historyData[today] && window.historyData[today].weight) {
+    weightInput.value = window.historyData[today].weight;
+  } else {
+    weightInput.value = "";
+  }
+
+  // Finn alle datoer med vekt
+  const dates = Object.keys(window.historyData || {})
+    .filter(d => window.historyData[d].weight)
+    .sort();
+
+  if (dates.length === 0) {
+    goalText.innerText = "Ingen vektregistreringer ennå.";
+  } else {
+    const firstDate = dates[0];
+    const lastDate = dates[dates.length - 1];
+
+    const firstWeight = window.historyData[firstDate].weight;
+    const lastWeight = window.historyData[lastDate].weight;
+
+    const diff = lastWeight - firstWeight;
+
+    let changeText = "";
+    if (diff > 0) {
+      changeText = `↑ Opp ${diff.toFixed(1)} kg siden start`;
+    } else if (diff < 0) {
+      changeText = `↓ Ned ${Math.abs(diff).toFixed(1)} kg siden start`;
+    } else {
+      changeText = "Ingen endring siden start";
+    }
+
+    goalText.innerText =
+      `Startvekt (${firstDate}): ${firstWeight} kg\n` +
+      `Siste måling (${lastDate}): ${lastWeight} kg\n` +
+      changeText;
+  }
+
+  document.getElementById("goalOverlay").style.display = "flex";
+}
+
+function closeGoalModal() {
+  document.getElementById("goalOverlay").style.display = "none";
+}
+
+
+/* ---------------------------------------------------------
+   ØVELSESMODAL — DATO-BASERT
+--------------------------------------------------------- */
+
+function sanitizeId(text) {
+  return text.toLowerCase()
+    .replace(/æ/g, "ae")
+    .replace(/ø/g, "o")
+    .replace(/å/g, "a")
+    .replace(/[^a-z0-9]+/g, "_");
+}
+
+function openExerciseModal(dateString) {
+  // Finn uke og dagnummer ut fra datoen
+  const { week, dayNumber } = getWeekAndDayFromDate(new Date(dateString));
+  
+  // Hent dagens øvelsesliste (fra exercises-array)
+  const øvelser = exercises[week]?.[dayNumber - 1] || [];
+
+  // Lag HTML-liste med øvelsene
+  let html = '';
+  if (øvelser.length > 0) {
+    html = '<ul style="padding-left:18px;">';
+    øvelser.forEach(navn => html += `<li>${navn}</li>`);
+    html += '</ul>';
+  } else {
+    html = "Ingen øvelser denne dagen.";
+  }
+  // Vis listen i modalen
+  document.getElementById("exerciseList").innerHTML = html;
+
+  // Fyll ut tom eller tilpasset seksjon for KM (du kan gjøre dette mer avansert senere)
+  document.getElementById("kmFields").innerHTML = "";
+
+  // Vis overlayen (popup)
+  document.getElementById("exerciseOverlay").style.display = "flex";
+}
+
+
+function closeExerciseModal() {
+  const dateString = window.currentExerciseDate;
+  if (!dateString) {
+    document.getElementById("exerciseOverlay").style.display = "none";
+    return;
+  }
+
+  saveKmForDate(dateString);
+
+  const date = new Date(dateString);
+
+  // 1–7 logikk
+  const { week, dayNumber } = getWeekAndDayFromDate(date);
+
+  // Hent øvelsesliste (0–6)
+  const list = exercises[week][dayNumber - 1];
+
+  let allExercisesDone = true;
+  list.forEach((name) => {
+    const id = `done_${dateString}_${sanitizeId(name)}`;
+    if (localStorage.getItem(id) !== "1") {
+      allExercisesDone = false;
+    }
+  });
+
+  const kmSykkel = localStorage.getItem(`km_sykkel_${dateString}`);
+  const kmGaa = localStorage.getItem(`km_gaa_${dateString}`);
+  const kmOk = !!(kmSykkel || kmGaa);
+
+  const doneKey = `all_done_${dateString}`;
+  if (allExercisesDone && kmOk && !localStorage.getItem(doneKey)) {
+    localStorage.setItem(doneKey, "1");
+    const msg = positiveMessages[Math.floor(Math.random() * positiveMessages.length)];
+    showToast(msg);
+  }
+
+  document.getElementById("exerciseOverlay").style.display = "none";
+}
+
+
+/* ---------------------------------------------------------
+   DAGLIG REGISTRERING — DATO-BASERT (1–7 LOGIKK)
+--------------------------------------------------------- */
+
+// Åpne modal for en gitt dato (YYYY-MM-DD)
+function openDailyModal(dateString) {
+  window.currentDailyDate = dateString;
+  updateDailyModal();
+  document.getElementById("dailyOverlay").style.display = "flex";
+}
+
+function closeDailyModal() {
+  document.getElementById("dailyOverlay").style.display = "none";
+}
+
+// Oppdater modalinnholdet basert på valgt dato
+function updateDailyModal() {
+  const dateString = window.currentDailyDate;
+  const date = new Date(dateString);
+
+  // Finn uke og dagnummer (1–7)
+  const { week, dayNumber } = getWeekAndDayFromDate(date);
+
+  // Header
+  document.getElementById("dailyDateHeader").innerText =
+    `${date.toLocaleDateString("no-NO")} – Uke ${week + 1}`;
+
+  // Hent øvelsesliste (exercises[week][0–6])
+  const list = exercises[week][dayNumber - 1];
+
+  const container = document.getElementById("dailyExerciseList");
+  container.innerHTML = "";
+
+  list.forEach((name) => {
+    const id = `done_${dateString}_${sanitizeId(name)}`;
+    const label = document.createElement("label");
+
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = localStorage.getItem(id) === "1";
+
+    cb.onchange = () => {
+      if (cb.checked) localStorage.setItem(id, "1");
+      else localStorage.removeItem(id);
+
+      evaluateDayCompletion(dateString);
+    };
+
+    const span = document.createElement("span");
+    span.innerText = name;
+
+    label.appendChild(cb);
+    label.appendChild(span);
+    container.appendChild(label);
+  });
+
+  loadKmForDate(dateString);
+  loadWeightForDate(dateString);
+}
+
+// Naviger til forrige dag
+function prevDailyDay() {
+  const date = new Date(window.currentDailyDate);
+  date.setDate(date.getDate() - 1);
+  window.currentDailyDate = formatDate(date);
+  updateDailyModal();
+}
+
+// Naviger til neste dag
+function nextDailyDay() {
+  const date = new Date(window.currentDailyDate);
+  date.setDate(date.getDate() + 1);
+  window.currentDailyDate = formatDate(date);
+  updateDailyModal();
+}
+
+/* ---------------------------------------------------------
+   VEKT — DATO-BASERT, KUN MANDAGER
+--------------------------------------------------------- */
+/* ---------------------------------------------------------
+   VEKT — DATO-BASERT, KUN MANDAGER (1–7 LOGIKK)
+--------------------------------------------------------- */
+
+// Kun mandag (dag 1) kan registrere vekt
+function canRegisterWeight(date) {
+  const { dayNumber } = getWeekAndDayFromDate(date);
+  return dayNumber === 1;
+}
+
+// Lagre vekt for en gitt dato
+function saveWeightForDate(dateString) {
+  const weight = document.getElementById("weight_input").value.trim();
+
+  if (weight) {
+    localStorage.setItem(`weight_${dateString}`, weight);
+  } else {
+    localStorage.removeItem(`weight_${dateString}`);
+  }
+
+  // Vekt påvirker ikke fullføring direkte, men kan trigges om ønskelig:
+  // evaluateDayCompletion(dateString);
+}
+
+// Beregn endring siden baseline
+function getWeightChange(dateString) {
+  const baseline = parseFloat(localStorage.getItem("weight_baseline"));
+  const current = parseFloat(localStorage.getItem(`weight_${dateString}`));
+
+  if (isNaN(baseline) || isNaN(current)) return null;
+
+  const diff = current - baseline;
+  return diff.toFixed(1);
+}
+
+// Last vekt for en gitt dato
+function loadWeightForDate(dateString) {
+  const date = new Date(dateString);
+  const weightInput = document.getElementById("dailyWeight");
+  const weightInfo = document.getElementById("dailyWeightInfo");
+
+  // Sjekk om vekt kan registreres (kun mandag)
+  if (!canRegisterWeight(date)) {
+    weightInput.disabled = true;
+    weightInput.value = "";
+    weightInfo.innerText = "Vekt kan kun registreres på mandager";
+    return;
+  }
+
+  // Mandag → vekt kan registreres
+  weightInput.disabled = false;
+
+  // Last lagret vekt
+  const stored = localStorage.getItem(`weight_${dateString}`);
+  weightInput.value = stored || "";
+
+  // Vis endring siden baseline
+  const change = getWeightChange(dateString);
+  if (change !== null) {
+    const sign = change > 0 ? "+" : "";
+    weightInfo.innerText = `Endring siden start: ${sign}${change} kg`;
+  } else {
+    weightInfo.innerText = "Ingen endring registrert ennå";
+  }
+}
+
+/* ---------------------------------------------------------
+   HISTORIKK — DATO-BASERT
+--------------------------------------------------------- */
+function updateHistory(week) {
+  const historyContent = document.getElementById("historyContent");
+  let html = "";
+
+  const weekdays = ["Mandag","Tirsdag","Onsdag","Torsdag","Fredag","Lørdag","Søndag"];
+
+  for (let dayNumber = 1; dayNumber <= 7; dayNumber++) {
+    const date = getDateForWeekDay(week, dayNumber);
+    const dateStr = formatDate(date);
+
+    const doneKey = `all_done_${dateStr}`;
+    const isDone = localStorage.getItem(doneKey) === "1";
+
+    const weekdayName = weekdays[dayNumber - 1];
+
+    html +=
+      `<div class="history-row" style="display:flex; align-items:center; gap:8px; line-height:1.3;">` +
+        `<strong style="width:90px;">${weekdayName}</strong>` +
+        `<span style="color:#666;">${dateStr}</span>` +
+        (isDone
+          ? `<span style="color:green; font-weight:bold;">✔ Fullført</span>`
+          : `<span style="color:red;">Ikke fullført</span>`
+        ) +
+      `</div>`;
+  }
+
+  historyContent.innerHTML = html;
+}
+
+
+/* ---------------------------------------------------------
+   UPDATE — OPPDATERER DAGENS OG MORGENSDAGENS ØKT
+--------------------------------------------------------- */
+
+function update() {
+  const week = getActiveWeek();
+
+  // 1–7 (mandag=1, søndag=7)
+  const todayIndex = getDayIndex(0);
+  const tomorrowIndex = todayIndex === 7 ? 1 : todayIndex + 1;
+
+  // Dato for dagens dagnummer
+  const base = getDateForWeekDay(week, todayIndex);
+
+  const weekdays = ["mandag","tirsdag","onsdag","torsdag","fredag","lørdag","søndag"];
+  const months = ["januar","februar","mars","april","mai","juni","juli","august","september","oktober","november","desember"];
+
+  // Konverter JS-dag (0–6) → 1–7
+  const jsDay = base.getDay();
+  const dayNumber = jsDay === 0 ? 7 : jsDay;
+
+  const weekdayStr = weekdays[dayNumber - 1];
+  const dateStr = `${weekdayStr} ${base.getDate()}. ${months[base.getMonth()]} ${base.getFullYear()}`;
+
+  // ⭐ Ukeheader
+  document.getElementById("weekHeader").innerText =
+    `Uke ${week + 1} av ${weeks.length} (${dateStr})`;
+
+  // ⭐ Dagens økt
+  document.getElementById("todayBox").innerText =
+    weeks[week][todayIndex - 1].t;
+
+  // ⭐ Morgendagens økt
+  document.getElementById("tomorrowBox").innerText =
+    weeks[week][tomorrowIndex - 1].t;
+
+  // Oppdater historikk og progresjon
+  updateHistory(week);
+  updateWeekProgress(week);
+}
+
+
+
+window.addEventListener("load", update);
+
+/* ---------------------------------------------------------
+   NEDERSTE UKEVISNING — DAG 1–7
+--------------------------------------------------------- */
+
+function updateWeekProgress(week) {
+  const progressBox = document.getElementById("weekProgress");
+
+  let completed = 0;
+
+  for (let dayNumber = 1; dayNumber <= 7; dayNumber++) {
+    const date = getDateForWeekDay(week, dayNumber);
+    const dateStr = formatDate(date);
+
+    if (window.historyData && window.historyData[dateStr]) {
+      completed++;
+    }
+  }
+
+  const total = 7;
+  const percent = Math.round((completed / total) * 100);
+
+  progressBox.innerText =
+    `Ukeprogresjon: ${completed} av ${total} dager fullført (${percent}%)`;
+}
+
+function updateExerciseModal(dateString) {
+  // Finn uke og dagnr
+  const { week, dayNumber } = getWeekAndDayFromDate(new Date(dateString));
+  const øvelser = exercises[week]?.[dayNumber - 1] || [];
+
+  // ---- Avkrysningsbokser for øvelser ----
+  let html = '';
+  if (øvelser.length > 0) {
+    html = '<ul style="padding-left:18px;">';
+    øvelser.forEach(navn => {
+      const boxId = `box_${sanitizeId(navn)}`;
+      const localKey = `done_${dateString}_${sanitizeId(navn)}`;
+      const checked = localStorage.getItem(localKey) === "1" ? "checked" : "";
+      html += `
+        <li style="margin-bottom:6px;">
+          <label style="cursor:pointer;">
+            <input 
+              type="checkbox" 
+              id="${boxId}" 
+              data-localkey="${localKey}" 
+              ${checked}
+              style="margin-right:8px;"
+            >${navn}
+          </label>
+        </li>
+      `;
+    });
+    html += '</ul>';
+  } else {
+    html = "Ingen øvelser denne dagen.";
+  }
+  document.getElementById("exerciseList").innerHTML = html;
+
+  // Event listeners for å lagre avhuking
+  øvelser.forEach(navn => {
+    const boxId = `box_${sanitizeId(navn)}`;
+    const localKey = `done_${dateString}_${sanitizeId(navn)}`;
+    const box = document.getElementById(boxId);
+    if (box) {
+      box.addEventListener('change', function() {
+        if (box.checked) {
+          localStorage.setItem(localKey, "1");
+        } else {
+          localStorage.removeItem(localKey);
+        }
+      });
+    }
+  });
+
+  // ---- input-felter for km ----
+  const kmSykkel = localStorage.getItem(`km_sykkel_${dateString}`) || "";
+  const kmGaa = localStorage.getItem(`km_gaa_${dateString}`) || "";
+
+  document.getElementById("kmFields").innerHTML = `
+    <div style="margin-top:18px;">
+      <label>
+        Km sykkel:
+        <input type="number" step="0.1" min="0" id="km_sykkel_input" value="${kmSykkel}" style="width:80px; margin-left:6px;">
+      </label>
+      <br>
+      <label style="margin-top:8px;">
+        Km gå:
+        <input type="number" step="0.1" min="0" id="km_gaa_input" value="${kmGaa}" style="width:80px; margin-left:16px;">
+      </label>
+    </div>
+  `;
+
+  // Event listeners som lagrer km
+  document.getElementById("km_sykkel_input").addEventListener('input', function() {
+    if (this.value) {
+      localStorage.setItem(`km_sykkel_${dateString}`, this.value);
+    } else {
+      localStorage.removeItem(`km_sykkel_${dateString}`);
+    }
+  });
+
+  document.getElementById("km_gaa_input").addEventListener('input', function() {
+    if (this.value) {
+      localStorage.setItem(`km_gaa_${dateString}`, this.value);
+    } else {
+      localStorage.removeItem(`km_gaa_${dateString}`);
+    }
+  });
+}
+
+function openExerciseModal(date) {
+  window.currentDailyDate = date;
+
+  // Hvis funksjonen finnes, bruk den. Hvis ikke, ignorer.
+  if (typeof updateExerciseModal === "function") {
+    updateExerciseModal(date);
+  }
+
+  document.getElementById("exerciseOverlay").style.display = "flex";
+}
+
+
+function closeExerciseModal() {
+  document.getElementById("exerciseOverlay").style.display = "none";
+}
+
+// Gjør modal-funksjonene tilgjengelige for HTML-knappene
+// Gjør modal-funksjonene tilgjengelige for HTML-knappene
+window.openExerciseModal = openExerciseModal;
+window.closeExerciseModal = closeExerciseModal;
+
+window.openDailyModal = openDailyModal;
+window.closeDailyModal = closeDailyModal;
+
+window.saveDailyKmForDate = saveDailyKmForDate;
+window.saveWeightForDate = saveWeightForDate;
+
+window.prevDailyDay = prevDailyDay;
+window.nextDailyDay = nextDailyDay;
+
+window.openBaselineModal = openBaselineModal;
+window.closeBaselineModal = closeBaselineModal;
+
+window.saveBaseline = saveBaseline;
+
+window.getCurrentDisplayedDate = getCurrentDisplayedDate;
+
+// MÅ stå nederst
+window.openGoalModal = openGoalModal;
+window.closeGoalModal = closeGoalModal;
+
+
+
+
+</script>
+
+
+
+<!-- Daglig registrering -->
+<div id="dailyOverlay" class="modal-overlay" style="display:none;">
+  <div class="modal">
+
+    <!-- Dato + uke -->
+    <h2 id="dailyDateHeader"></h2>
+
+    <!-- Ukesoppsummering km -->
+    <div id="weeklyKmSummary" style="margin-bottom:10px; font-weight:bold;"></div>
+
+    <!-- Øvelser -->
+    <p><strong>Aktiviteter:</strong></p>
+    <div id="dailyExerciseList"></div>
+
+    <!-- KM -->
+    <label>Km sykkel:</label>
+    <input id="dailyKmSykkel" type="number" step="0.1">
+
+    <label>Km gå:</label>
+    <input id="dailyKmGaa" type="number" step="0.1">
+
+    <!-- Lagre KM -->
+    <button onclick="saveDailyKmForDate(window.currentDailyDate)">Lagre km</button>
+
+    <!-- VEKT -->
+    <label for="dailyWeight">Vekt:</label>
+    <input id="dailyWeight" type="number" step="0.1">
+
+    <div id="dailyWeightInfo" style="margin-top:4px; font-size:12px;"></div>
+
+    <!-- Lagre vekt -->
+    <button onclick="saveWeightForDate(window.currentDailyDate)">Lagre vekt</button>
+
+    <!-- Baseline-knapp -->
+    <button style="margin-top:10px;" onclick="openBaselineModal()">Sett / endre baseline</button>
+
+    <!-- Navigasjon mellom dager -->
+    <div style="margin-top:12px; display:flex; justify-content:space-between;">
+      <button onclick="prevDailyDay()">← Forrige dag</button>
+      <button onclick="nextDailyDay()">Neste dag →</button>
+    </div>
+
+    <!-- Lukk -->
+    <button style="margin-top:20px;" onclick="closeDailyModal()">Lukk</button>
+
+  </div>
+</div>
+
+
+
+<!-- BASELINE-MODAL -->
+<div id="baselineOverlay" class="overlay">
+  <div class="modal">
+    <h2>Startvekt (baseline)</h2>
+
+    <label for="baselineInput">Startvekt (kg):</label>
+    <input type="number" step="0.1" id="baselineInput">
+
+    <div id="baselineInfo" class="info"></div>
+
+    <div class="modal-buttons">
+      <button onclick="saveBaseline()">Lagre</button>
+      <button onclick="closeBaselineModal()">Lukk</button>
+    </div>
+  </div>
+</div>
+
+
+</body>
+</html>
